@@ -81,12 +81,12 @@ function lapMs(s){const m=String(s??'').trim().match(/^(\d+):([0-5]\d)[.,](\d{3}
 function sessionRecords(r){
  const rows=highlights.filter(x=>x.r===r);
  const best=(key,metric)=>{const valid=rows.filter(x=>Number.isFinite(metric(x[key])));const min=Math.min(...valid.map(x=>metric(x[key])));return {winners:valid.filter(x=>metric(x[key])===min),complete:rows.length===names.length&&rows.every(x=>Number.isFinite(metric(x[key]))||x[key+'NoTime'])}};
- return {rows,q:best('q',v=>v===null?Infinity:v),qt:best('qt',lapMs),lap:best('lap',lapMs)};
+ return {rows,skipped:rows.length===names.length&&rows.every(x=>x.qualySkipped),q:best('q',v=>v===null?Infinity:v),qt:best('qt',lapMs),lap:best('lap',lapMs)};
 }
 function sessionHighlights(r){
  const s=sessionRecords(r),missing=r<14?'No registrado':'Por definir';
- const tile=(label,key,kind)=>{const t=s[key],w=t.winners;return '<div class="highlight-'+kind+'"><small>'+label+'</small><strong>'+(w.length?(key==='q'?'P'+w[0].q:esc(w[0][key]))+' · '+w.map(x=>driverName(x.d)).join(' / '):missing)+'</strong>'+(w.length&&key==='q'&&w[0].q===1?'<small>Pole absoluta</small>':w.length&&!t.complete?'<small>Registro parcial</small>':'')+'</div>'};
- return '<div class="session-highlights highlight-three">'+tile('MEJOR CLASIFICACIÓN','q','qualy')+tile('MEJOR TIEMPO QUALY','qt','qualy')+tile('VUELTA RÁPIDA EN '+(races[r].endsWith('Sprint')?'SPRINT':'CARRERA'),'lap','race')+'</div><details class="timing-details"><summary>Tiempos por piloto</summary><div class="scroll"><table><thead><tr><th>Piloto</th><th>Qualy</th><th>Tiempo Qualy</th><th>Vuelta rápida</th></tr></thead><tbody>'+names.map((_,d)=>{const x=s.rows.find(x=>x.d===d);return '<tr><td>'+driverName(d)+'</td><td>'+(x?.q?'P'+x.q:missing)+'</td><td>'+(x?.qt?esc(x.qt):x?.qtNoTime?'Sin vuelta válida':missing)+'</td><td>'+(x?.lap?esc(x.lap):x?.lapNoTime?'Sin vuelta válida':missing)+'</td></tr>'}).join('')+'</tbody></table></div></details>';
+ const tile=(label,key,kind)=>{const t=s[key],w=t.winners;const empty=key!=='lap'&&s.skipped?'No disputada':t.complete?'Sin vuelta válida':missing;return '<div class="highlight-'+kind+'"><small>'+label+'</small><strong>'+(w.length?(key==='q'?'P'+w[0].q:esc(w[0][key]))+' · '+w.map(x=>driverName(x.d)).join(' / '):empty)+'</strong>'+(w.length&&key==='q'&&w[0].q===1?'<small>Pole absoluta</small>':w.length&&!t.complete?'<small>Registro parcial</small>':'')+'</div>'};
+ return '<div class="session-highlights highlight-three">'+tile('MEJOR CLASIFICACIÓN','q','qualy')+tile('MEJOR TIEMPO QUALY','qt','qualy')+tile('VUELTA RÁPIDA EN '+(races[r].endsWith('Sprint')?'SPRINT':'CARRERA'),'lap','race')+'</div><details class="timing-details"><summary>Tiempos por piloto</summary><div class="scroll"><table><thead><tr><th>Piloto</th><th>Qualy</th><th>Tiempo Qualy</th><th>Vuelta rápida</th></tr></thead><tbody>'+names.map((_,d)=>{const x=s.rows.find(x=>x.d===d);return '<tr><td>'+driverName(d)+'</td><td>'+(s.skipped?'No disputada':x?.q?'P'+x.q:missing)+'</td><td>'+(s.skipped?'No disputada':x?.qt?esc(x.qt):x?.qtNoTime?'Sin vuelta válida':missing)+'</td><td>'+(x?.lap?esc(x.lap):x?.lapNoTime?'Sin vuelta válida':missing)+'</td></tr>'}).join('')+'</tbody></table></div></details>';
 }
 function parseHighlights(rows){
  if(!Array.isArray(rows))return [];
@@ -95,7 +95,7 @@ function parseHighlights(rows){
  const r=races.indexOf(String(row[0])+(row[1]==='Sprint'?' Sprint':'')),d=names.indexOf(row[2]);
  if(r<14||d<0||!['Sprint','Carrera'].includes(row[1]))return [];
  const q=Number(row[3]),lap=String(row[4]??'').trim(),qt=String(row[6]??'').trim(),noTime=v=>/^(?:-|—|sin vuelta válida)$/i.test(v);
- return [{r,d,q:Number.isInteger(q)&&q>=1&&q<=20?q:null,lap:Number.isFinite(lapMs(lap))?lap:'',qt:Number.isFinite(lapMs(qt))?qt:'',lapNoTime:noTime(lap),qtNoTime:noTime(qt)}];
+ return [{r,d,q:Number.isInteger(q)&&q>=1&&q<=20?q:null,lap:Number.isFinite(lapMs(lap))?lap:'',qt:Number.isFinite(lapMs(qt))?qt:'',lapNoTime:noTime(lap),qtNoTime:noTime(qt),qualySkipped:/^no disputada$/i.test(qt)||(r===14&&!q&&noTime(qt))}];
  });
 }
 function extraStats(d){
