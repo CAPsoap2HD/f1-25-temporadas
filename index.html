@@ -148,7 +148,7 @@ function awardsModel(){
    if(!sessionDone(r)){flush();return}
    const s=sessionRecords(r);
    if(pole&&s.skipped)return;
-   if(pole?s.q.winners.some(x=>x.d===d&&x.q===1):data[d]?.[r]?.pos==='P1')run.push(r);else flush();
+   if(pole?s.q.winners.some(x=>x.d===d&&x.q===1):bestResult(r)?.d===d)run.push(r);else flush();
   });flush();return records;
  });
  const gains=gp.flatMap(r=>sessionRecords(r).rows.flatMap(x=>{
@@ -174,7 +174,7 @@ function awardsPage(){
  return '<div class="panel award-intro"><div class="eyebrow">SEASON 01 / HALL OF FAME</div><h2>Récords de The Rookie Era</h2><p>Los mejores logros de nuestros pilotos, actualizados con cada sesión registrada.</p><small>'+m.gp.length+' GP finalizados · '+m.timed.length+' sesiones con vueltas rápidas completas</small></div><div class="awards-grid">'+
  card('01 / FASTEST LAP','Vueltas rápidas en GP','Mayor número de vueltas rápidas del grupo en carreras, con registros completos.',m.lapGP,x=>winner(x,x.count+' VR',x.gp.map(r=>esc(races[r])).join(' · ')),lapTable('Carrera'))+
  card('02 / SPRINT FASTEST LAP','Vueltas rápidas Sprint','Récord independiente de las carreras principales.',m.lapSprint,x=>winner(x,x.count+' VR',x.sprint.map(r=>esc(races[r])).join(' · ')),lapTable('Sprint'))+
- card('03 / WIN STREAK','Racha de victorias','Mayor cantidad de GP consecutivos ganados en P1 absoluto. Los Sprint no cuentan.',m.wins,x=>winner(x,x.count+' GP',runDetail(x)))+
+ card('03 / WIN STREAK','Racha de victorias del grupo','Mayor cantidad de GP consecutivos terminando como mejor clasificado entre los pilotos del campeonato, independientemente de la posición absoluta. Incluye reservas participantes; los Sprint no cuentan.',m.wins,x=>winner(x,x.count+' GP',runDetail(x)))+
  card('04 / POLE STREAK','Racha de poles','Mayor cantidad de poles P1 absolutas en Qualy de GP consecutivos registrados. Los Sprint no cuentan.',m.poles,x=>winner(x,x.count+' POLES',runDetail(x)))+
  card('05 / MOST WINS','Mayor cantidad de victorias del grupo','Piloto que más veces ha terminado como mejor clasificado entre los integrantes del campeonato en Grandes Premios finalizados, independientemente de su posición absoluta. Incluye reservas participantes; no cuenta Sprint.',m.victories,x=>winner(x,x.count+' VICTORIAS',x.sessions.map(r=>esc(races[r])).join(' · ')))+
  card('06 / COMEBACK','Mejor remontada','Mayor número de puestos ganados entre Qualy registrada y resultado final de carrera.',m.gains,x=>winner(x,'+'+x.gain+' PUESTOS',esc(races[x.r])+' · P'+x.start+' → P'+x.end))+
