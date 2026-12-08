@@ -159,7 +159,8 @@ function awardsModel(){
  }));
  const top=(rows,key)=>{const max=Math.max(0,...rows.map(x=>x[key]));return max>0?rows.filter(x=>x[key]===max):[]};
  const bestRuns=rows=>{const best=top(rows,'count');return [...new Set(best.map(x=>x.d))].map(d=>({...best.find(x=>x.d===d),runs:best.filter(x=>x.d===d)}))};
- return {gp,timed,laps,lapGP:top(laps.map(x=>({...x,count:x.gp.length})),'count'),lapSprint:top(laps.map(x=>({...x,count:x.sprint.length})),'count'),wins:bestRuns(streaks(false)),poles:bestRuns(streaks(true)),gains:top(gains,'gain')};
+ const victories=names.map((_,d)=>({d,sessions:gp.filter(r=>data[d]?.[r]?.pos==='P1')})).map(x=>({...x,count:x.sessions.length}));
+ return {gp,timed,laps,victories:top(victories,'count'),lapGP:top(laps.map(x=>({...x,count:x.gp.length})),'count'),lapSprint:top(laps.map(x=>({...x,count:x.sprint.length})),'count'),wins:bestRuns(streaks(false)),poles:bestRuns(streaks(true)),gains:top(gains,'gain')};
 }
 function awardsPage(){
  const m=awardsModel();
@@ -175,7 +176,8 @@ function awardsPage(){
  card('02 / SPRINT FASTEST LAP','Vueltas rápidas Sprint','Récord independiente de las carreras principales.',m.lapSprint,x=>winner(x,x.count+' VR',x.sprint.map(r=>esc(races[r])).join(' · ')),lapTable('Sprint'))+
  card('03 / WIN STREAK','Racha de victorias','Mayor cantidad de GP consecutivos ganados en P1 absoluto. Los Sprint no cuentan.',m.wins,x=>winner(x,x.count+' GP',runDetail(x)))+
  card('04 / POLE STREAK','Racha de poles','Mayor cantidad de poles P1 absolutas en Qualy de GP consecutivos registrados. Los Sprint no cuentan.',m.poles,x=>winner(x,x.count+' POLES',runDetail(x)))+
- card('05 / COMEBACK','Mejor remontada','Mayor número de puestos ganados entre Qualy registrada y resultado final de carrera.',m.gains,x=>winner(x,'+'+x.gain+' PUESTOS',esc(races[x.r])+' · P'+x.start+' → P'+x.end))+
+ card('05 / MOST GP WINS','Mayor cantidad de victorias en GP','Mayor cantidad acumulada de victorias absolutas P1 en Grandes Premios finalizados. No es necesario que sean consecutivas; los Sprint no cuentan.',m.victories,x=>winner(x,x.count+' VICTORIAS',x.sessions.map(r=>esc(races[r])).join(' · ')))+
+ card('06 / COMEBACK','Mejor remontada','Mayor número de puestos ganados entre Qualy registrada y resultado final de carrera.',m.gains,x=>winner(x,'+'+x.gain+' PUESTOS',esc(races[x.r])+' · P'+x.start+' → P'+x.end))+
  '</div><p class="muted award-note">Los récords de tiempos y Qualy se calculan desde Bélgica, cuando comenzó el registro. Las rachas de victorias usan todo el historial. Una sesión sin datos suficientes interrumpe la racha; una Qualy expresamente no disputada se omite. Los empates se comparten. La remontada usa la posición de Qualy como referencia de largada: no hay datos separados de grilla real ni sanciones de parrilla. No se comparan cronos absolutos entre circuitos diferentes.</p>';
 }
 
