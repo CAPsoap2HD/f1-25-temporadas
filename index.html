@@ -162,7 +162,8 @@ function awardsModel(){
  const victories=names.map((_,d)=>({d,sessions:gp.filter(r=>bestResult(r)?.d===d)})).map(x=>({...x,count:x.sessions.length}));
  const finishes=limit=>names.map((_,d)=>({d,sessions:gp.filter(r=>{const pos=data[d]?.[r]?.pos;return /^P(?:[1-9]|1[0-9]|20)$/.test(pos||'')&&Number(pos.slice(1))<=limit})})).map(x=>({...x,count:x.sessions.length}));
  const top10=finishes(10),podiums=finishes(3);
- return {gp,timed,laps,top10:top(top10,'count'),podiums:top(podiums,'count'),victories:top(victories,'count'),lapGP:top(laps.map(x=>({...x,count:x.gp.length})),'count'),lapSprint:top(laps.map(x=>({...x,count:x.sprint.length})),'count'),wins:bestRuns(streaks(false)),poles:bestRuns(streaks(true)),gains:top(gains,'gain')};
+ const totalPoles=names.map((_,d)=>({d,sessions:races.map((_,r)=>r).filter(r=>!races[r].endsWith('Sprint')&&sessionRecords(r).rows.some(x=>x.d===d&&x.q===1&&!x.qualySkipped&&!x.qDNS))})).map(x=>({...x,count:x.sessions.length}));
+ return {gp,timed,laps,totalPoles:top(totalPoles,'count'),top10:top(top10,'count'),podiums:top(podiums,'count'),victories:top(victories,'count'),lapGP:top(laps.map(x=>({...x,count:x.gp.length})),'count'),lapSprint:top(laps.map(x=>({...x,count:x.sprint.length})),'count'),wins:bestRuns(streaks(false)),poles:bestRuns(streaks(true)),gains:top(gains,'gain')};
 }
 function awardsPage(){
  const m=awardsModel();
@@ -182,6 +183,7 @@ function awardsPage(){
  card('06 / COMEBACK','Mejor remontada','Mayor número de puestos ganados entre Qualy registrada y resultado final de carrera.',m.gains,x=>winner(x,'+'+x.gain+' PUESTOS',esc(races[x.r])+' · P'+x.start+' → P'+x.end))+
  card('07 / MOST TOP 10','Mayor cantidad de Top 10','Piloto con más resultados absolutos entre P1 y P10 en Grandes Premios finalizados. Incluye podios y reservas; excluye Sprint.',m.top10,x=>winner(x,x.count+' TOP 10',x.sessions.map(r=>esc(races[r])+' ('+esc(data[x.d][r].pos)+')').join(' · ')))+
  card('08 / MOST PODIUMS','Mayor cantidad de podios','Piloto con más resultados absolutos P1, P2 o P3 en Grandes Premios finalizados. Incluye reservas; excluye Sprint.',m.podiums,x=>winner(x,x.count+' PODIOS',x.sessions.map(r=>esc(races[r])+' ('+esc(data[x.d][r].pos)+')').join(' · ')))+
+ card('09 / MOST POLES','Mayor cantidad de poles en Qualy','Mayor cantidad acumulada de poles absolutas (P1) en las clasificaciones registradas de Grandes Premios. No es necesario que sean consecutivas. Incluye reservas; excluye Sprint.',m.totalPoles,x=>winner(x,x.count+' POLES',x.sessions.map(r=>esc(races[r])).join(' · ')))+
  '</div><p class="muted award-note">Los récords de tiempos y Qualy se calculan desde Bélgica, cuando comenzó el registro. Las rachas de victorias usan todo el historial. Una sesión sin datos suficientes interrumpe la racha; una Qualy expresamente no disputada se omite. Los empates se comparten. La remontada usa la posición de Qualy como referencia de largada: no hay datos separados de grilla real ni sanciones de parrilla. No se comparan cronos absolutos entre circuitos diferentes.</p>';
 }
 
